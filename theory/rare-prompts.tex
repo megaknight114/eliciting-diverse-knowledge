@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,xeCJK,xcolor,fancyhdr,hyperref}
+\setCJKmainfont[BoldFont=Heiti SC]{Songti SC}
+\definecolor{ink}{HTML}{132C42}
+\definecolor{blue}{HTML}{006E72}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdftitle={无条件生成与定向采样的代价}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{blue} 统计学习\quad / \quad 研究札记}
+\fancyhead[R]{\small\color{ink} 无条件生成与定向采样}
+\fancyfoot[L]{\small\color{ink} 2026.12.15\qquad 工作稿\quad v1}
+\fancyfoot[R]{\small\color{blue}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\linespread{1.30}\raggedbottom
+\newcommand{\ttl}[2]{{\color{blue}\small\bfseries #1}\par{\LARGE\bfseries\color{ink} #2}\par\vspace{3pt}}
+\newcommand{\subt}[1]{\par\vspace{3pt}{\color{blue}\large\bfseries #1}\par\nopagebreak}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Pois}{\mathrm{Pois}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\D}{\Delta_{n,m,b}}
+\newcommand{\ind}{\mathbb{I}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\begin{document}
+\color{ink}
+\ttl{01 \quad 问题与结论}{固定模型能被动生成多少目标数据？}
+同一模型会回答某个问题，却可能极少主动谈起它。考虑一个明确目标：希望拿到 $m$ 个独立的任务与回答，任务按指定比例出现，回答保持教师原有的条件分布。若不逐条给出问题，需要让教师自主生成多少次？
+\subt{两个接口与一个目标}
+令任务编号 $i\in\N$，$P=(p_i)$ 为教师自发提出任务的分布，$Q=(q_i)$ 为使用者想要的任务分布。设 $Q\ll P$。固定但未知的回答核 $K=(K_i)$ 给出每个任务上的回答分布，回答空间取可数无限集。每次调用使用独立随机性。
+\begin{itemize}\setlength\itemsep{1pt}
+\item 被动采样一次给出 $(I,Y)$，其中 $I\sim P,\;Y\mid I=i\sim K_i$。简记为 $PK$。
+\item 定向采样一次指定一个 $i$，直接得到 $Y\sim K_i$。只允许访问相同的条件核。
+\item 算法知道 $P,Q$，没有答案表。先获得 $n$ 次被动样本，随后最多进行 $b$ 次自适应定向采样。允许任意随机后处理，输出有序的 $m$ 条记录。
+\end{itemize}
+用整批的总变差距离衡量模拟质量。令 $\mathcal L_K(A)$ 为算法输出的分布，定义
+\[
+ \D=\inf_A\sup_K d_{\TV}\big(\mathcal L_K(A),(QK)^{\otimes m}\big),
+ \qquad N_\eps(m,b)=\min\{n:\D\le\eps\}.
+\]
+这里 $d_{\TV}(U,V)=\sup_E|U(E)-V(E)|$。同一个 $K$ 贯穿整轮生成。对核取最坏情形，是为了避免把答案硬编码进算法。代价以样本条数计，忽略计算、文本长度及获得 $P,Q$ 的成本。
+\subt{主要结论}
+令 $L_i=\log(q_i/p_i)$，只在 $q_i>0$ 处定义，令 $T(t)=Q\{L_i>t\}$。全文取自然对数。当 $T(t)\sim C/t$ 时，对每个固定 $0<\eps<1$ 有
+\[
+ \boxed{\quad \log N_\eps(m,0)\sim \frac{C}{-\log(1-\eps)}\,m .\quad}
+\]
+若允许 $b\to\infty$ 且 $b=o(m)$ 次定向调用，则 $\log(N_\eps(m,b)/m)\sim Cm/b$。因而 $m/\log m$ 量级的定向调用即可把被动成本降到多项式。第 5 页给出指数增长的充要条件，第 6 页用两条相同的 Zipf 排序曲线构造出这个情形。第 7 页另算预测风险，避免把批量模拟和模型学会知识混为一谈。
+\newpage
+\ttl{02 \quad 定理一}{把任意生成算法化为计数的耦合}
+令 $U\sim\mathrm{Mult}(n,P)$、$V\sim\mathrm{Mult}(m,Q)$ 为两批任务的计数向量。它们的联合分布稍后选择。定义任务缺口
+\[
+ d(U,V)=\sum_i(V_i-U_i)_+ .
+\]
+\textbf{定理一。} 在第 1 页的模型下，对任意 $n,m,b$ 成立
+\[
+ \boxed{\displaystyle \D=\inf_{\pi\in\Pi(U,V)}\pr_\pi\{d(U,V)>b\}.}
+\]
+$\Pi(U,V)$ 表示保持上述两个边缘分布的全部耦合。即使算法可以编造、拼接、重复使用回答，最坏情形下也无法优于最优任务匹配。
+\subt{上界}
+固定任意耦合。观察 $U$ 后按 $\pi(V\mid U)$ 抽出 $V$，这个步骤不看答案。对任务 $i$ 取前 $\min(U_i,V_i)$ 条真实记录，再用定向调用补足缺口。缺口至多 $b$ 时，随机排列所有记录即可。若超过预算，输出任意占位结果。
+与一个无限预算、总会补齐的理想算法共享随机数。理想输出恰服从 $(QK)^{\otimes m}$，两者只可能在缺口超过预算时不同。由耦合不等式得到上界。
+\subt{下界}
+固定算法。对每个 $i$ 独立地从 $\{1,\ldots,M\}$ 均匀抽一个 $s$ 元子集 $S_i$，取 $K_i$ 为 $S_i$ 上的均匀分布。先固定这些集合，再执行所有调用。令 $M>s>n+b$。
+给定核 $K$，把算法输出与一批理想数据作最大耦合，使两者不同的概率等于该核下的总变差。按算法输出的条件分布补回运行记录，故 $U,V$ 仍具有所需边缘。理想批次中同任务有回答碰撞的概率至多 $\binom m2/s$。
+另一方面，给定完整算法轨迹及私有随机数，若任务 $i$ 已观察到 $r_i$ 个不同回答，其余隐藏元素仍在剩余 $M-r_i$ 个符号中均匀分布。自适应选择不改变此点，因为轨迹似然只要求所有已见回答属于相应集合。算法输出中有任一未见答案猜中对应集合的概率至多 $ms/(M-n-b)$。
+两类例外都未发生且两批相等时，每个任务的每个目标回答都必须占用一条不同的已见记录，因此 $d(U,V)\le b$。对先验取平均，得到
+\[
+ \inf_\pi\pr_\pi(d>b)\le \sup_K d_{\TV}\big(\mathcal L_K(A),(QK)^{\otimes m}\big)
+    +\binom m2/s+ms/(M-n-b).
+\]
+先让 $M\to\infty$，再让 $s\to\infty$，最后对算法取下确界即得。下界用了足够丰富的未知回答核。对已知结构的小模型族，等式可以失效。
+\newpage
+\ttl{03 \quad 定理二}{目标分布下的对数似然比尾部}
+定义 $A_t=\{i:q_i>e^t p_i\}$，则 $Q(A_t)=T(t)$，且 $P(A_t)\le e^{-t}T(t)$。这里的尾概率始终按目标权重计算。以下给出不需要求解计数耦合的有限样本界。
+\subt{下界：抽不到的任务}
+对任意集合 $A$ 和整数 $h\ge0$，记 $V_A=\sum_{i\in A}V_i$，$U_A$ 同理。由于 $d\ge V_A-U_A$，对所有耦合都有
+\[
+ \D\ \ge\ \pr\{\Bin(m,Q(A))>b+h\}
+              -\pr\{\Bin(n,P(A))>h\}.                       \tag{1}
+\]
+取 $A=A_t,\ h=0$，再用并集界便得
+\[
+ \D\ \ge\ \pr\{\Bin(m,T(t))>b\}-ne^{-t}T(t).          \tag{2}
+\]
+更一般地，式 (1) 右侧第二项至多 $ne^{-t}T(t)/(h+1)$。这些界没有假设计数向量彼此独立。
+\subt{上界：截断采样并定向补齐}
+若 $T(t)\le 1/2$ 且 $n\ge4me^t$，则
+\[
+ \D\ \le\ \pr\{\Bin(m,T(t))>b\}+e^{-m/4}.                \tag{3}
+\]
+先对 $m$ 个位置独立抽取是否属于 $A_t$ 的标志，概率为 $T(t)$。对属于 $A_t$ 的位置，从 $Q(\cdot\mid A_t)$ 选任务并定向调用。对其余位置，按任务 $i$ 以概率
+\[
+ \ind_{\{i\notin A_t\}}\frac{q_i}{e^t p_i}
+\]
+接受被动记录；$p_i=0$ 时规定为零。条件于接受，所得样本恰为目标在 $A_t^c$ 上的条件分布，且回答未受筛选。平均接受数为 $ne^{-t}(1-T(t))\ge 2m$。由二项 Chernoff 下尾界，不足 $m$ 条的概率至多 $e^{-m/4}$。将此过程与不限预算的过程耦合即证。
+\subt{判别式}
+设 $r=n/m$。上界可用 $t=\log(r/4)$，下界可用 $t=\log r+s$，后者的扣除项至多 $e^{-s}mT(t)$。于是对变化较慢的尾部，真正控制成本的是超出阈值的目标记录数，典型规模为
+\[
+                  mT\big(\log(n/m)\big).
+\]
+这是待精确化的近似。下一页给出极限，快衰减尾部与有界似然比需要另行处理。若 $P=Q$，定理一直接给出 $N_\eps(m,b)=(m-b)_+$。
+\newpage
+\ttl{04 \quad 定理三}{极限曲线与定向调用的替代率}
+设 $T(t)\sim C t^{-\gamma}$，其中 $C,\gamma>0$。固定 $0<\eps<1$。
+\subt{固定的定向预算}
+若 $b$ 是固定非负整数，$\log(n/m)\sim a m^{1/\gamma}$，$0<a<\infty$，则
+\[
+ \boxed{\displaystyle
+ \D\ \longrightarrow\ \pr\{\Pois(Ca^{-\gamma})>b\}.}       \tag{4}
+\]
+证明：令 $u=\log(n/m)$，式 (2) 取 $t=u+\sqrt u$，式 (3) 取 $t=u-\log4$。两者都满足 $mT(t)\to Ca^{-\gamma}$，且下界的扣除项至多 $e^{-\sqrt u}mT(t)\to0$。二项分布的泊松极限给出相同上下界。
+令 $\lambda_{b,\eps}$ 为 $\pr\{\Pois(\lambda)>b\}=\eps$ 的唯一正解。由误差关于 $n$ 的单调性，在临界常数两侧取任意小的固定偏移可得
+\[
+ \log\frac{N_\eps(m,b)}{m}\sim (Cm/\lambda_{b,\eps})^{1/\gamma}.
+\]
+特别地，$\lambda_{0,\eps}=-\log(1-\eps)$。$\gamma>1$ 对应次指数增长，$\gamma=1$ 对应指数增长，$0<\gamma<1$ 对应超指数增长。
+\subt{增长的定向预算}
+若 $b=b_m\to\infty$ 且 $b=o(m)$，则
+\[
+ \boxed{\displaystyle \log\frac{N_\eps(m,b)}m\sim (Cm/b)^{1/\gamma}.} \tag{5}
+\]
+证明：记 $w=(Cm/b)^{1/\gamma}\to\infty$。上界取 $u=(1+\eta)w$，$0<\eta<1$，$n$ 向上取整。式 (3) 的二项均值与 $b$ 的比趋于 $(1+\eta)^{-\gamma}<1$，故误差趋零。下界取 $u=(1-\eta)w$，$n$ 向下取整，$t=(1-\eta/2)w$。目标尾部计数均值为 $(1-\eta/2)^{-\gamma}b(1+o(1))$，被动尾部计数均值至多 $e^{-\eta w/2}mT(t)=o(b)$。在式 (1) 取 $h=\lfloor\delta b\rfloor$，其中 $0<\delta<(1-\eta/2)^{-\gamma}-1$。由方差至多等于均值及 Markov 界，右侧趋于一。令 $\eta\downarrow0$ 即得。
+\subt{有限 KL 排除了什么？}
+若 $D_{\rm KL}(Q\|P)<\infty$，则 $\E_Q L_+<\infty$，因为负部期望至多 $1/e$。故 $tT(t)\le\E_Q[L_+\ind_{\{L>t\}}]\to0$。式 (3) 取 $t=\eta m$，任意 $\eta>0$ 均给出误差趋零。因此 $\log N_\eps(m,0)=o(m)$。有限 KL 仍允许式 (4) 中 $\gamma>1$ 的超多项式成本。
+\newpage
+\ttl{05 \quad 定理四}{什么时候恰好需要指数级采样？}
+不需要预先假设尾部服从光滑幂律。固定 $b=0$ 与 $0<\eps<1$，写 $\lambda=-\log(1-\eps)$。在扩展非负实数上有精确的上下极限公式
+\[
+ \boxed{\begin{aligned}
+ \limsup_{m\to\infty}\frac{\log N_\eps(m,0)}m
+ &=\frac{1}{\lambda}\limsup_{t\to\infty}tT(t),\\[3pt]
+ \liminf_{m\to\infty}\frac{\log N_\eps(m,0)}m
+ &=\frac{1}{\lambda}\liminf_{t\to\infty}tT(t).
+ \end{aligned}}
+\]
+因此 $\log N_\eps=o(m)$ 当且仅当 $tT(t)\to0$。若 $\log N_\eps\sim a m$，$a\in(0,\infty)$，则必有 $T(t)\sim a\lambda/t$，反向亦然。
+\subt{证明}
+记 $U=\limsup tT(t)$，$D=\liminf tT(t)$。任取常数 $a>U/\lambda$，置 $t=am$。此时 $\limsup mT(t)<\lambda$，式 (3) 给出 $N_\eps\le\lceil4me^{am}\rceil$ 对充分大 $m$ 成立。故第一行左侧至多 $U/\lambda$。反之对 $0<a<D/\lambda$，取 $t=am$ 及 $n=\lfloor e^{am}\rfloor$。式 (2) 中扣除项至多 $T(t)\to0$，且 $\liminf mT(t)>\lambda$，所以第二行左侧至少为 $D/\lambda$。
+余下两个方向需要选子序列。若 $U>0$，沿 $tT(t)\to U$ 的子序列取
+\[
+ m=\lceil(\lambda+\delta)/T(t)\rceil,\qquad n=\lfloor e^t\rfloor,\qquad 0<\delta<\lambda .
+\]
+由式 (2)，误差下极限至少为 $1-e^{-(\lambda+\delta)}>\eps$。故 $\limsup_m(\log N_\eps)/m\ge U/(\lambda+\delta)$。同理，若 $D<\infty$ 且 $T$ 不最终为零，沿 $tT(t)\to D$ 的子序列取 $m=\lfloor(\lambda-\delta)/T(t)\rfloor$、$n=\lceil4me^t\rceil$。式 (3) 给出 $\liminf_m(\log N_\eps)/m\le D/(\lambda-\delta)$。令 $\delta\downarrow0$。若 $T$ 最终为零，式 (3) 给出线性上界。零与无穷处的其余平凡不等式由非负性得到。
+\subt{一个按描述长度分层的例子}
+令第 $k\ge1$ 层包含 $2^k$ 个任务，层内在 $P,Q$ 下均匀。层的总质量分别为 $(e^\rho-1)e^{-\rho k}$ 与 $1/(\zeta(2)k^2)$，其中 $\rho>0$。则 $L=\rho k-2\log k+O(1)$，从而 $T(t)\sim \rho/(\zeta(2)t)$。当模型很少自发提出长问题，而目标保留多得多的长问题时，指数成本自然出现。这里目标的平均长度发散，所以结论以记录数计；限制最大长度会截断这个效应。
+\newpage
+\ttl{06 \quad 两类 Zipf 分布}{排序曲线完全相同，样本代价仍可相差指数倍}
+\subt{例一：按同一顺序排列}
+设 $p_i=i^{-\alpha}/\zeta(\alpha)$，$q_i=i^{-\beta}/\zeta(\beta)$，$\alpha,\beta>1$。在 $b=0$、$\eps$ 固定时，
+\[
+ N_\eps(m,0)=
+ \begin{cases}
+ \Theta(m),&\alpha\le\beta,\\
+ \Theta\big(m^{(\alpha-1)/(\beta-1)}\big),&\alpha>\beta.
+ \end{cases}
+\]
+若 $\alpha\le\beta$，似然比有界，式 (3) 给出线性上界，定理一给出 $n\ge m$。若 $\alpha>\beta$，则 $L_i=(\alpha-\beta)\log i+O(1)$。用积分比较尾和，
+$T(t)\asymp \exp(-(\beta-1)t/(\alpha-\beta))$。在式 (3) 中取 $t=\frac{\alpha-\beta}{\beta-1}\log m+B$，常数 $B$ 足够大即可。
+下界取 $A=\{i>c m^{1/(\beta-1)}\}$。有 $mQ(A)\to c^{1-\beta}/((\beta-1)\zeta(\beta))$，且 $P(A)\asymp m^{-(\alpha-1)/(\beta-1)}$。先取 $c$ 足够小使目标至少命中一次的概率大于 $(1+\eps)/2$，再使 $n$ 小于所示阶数的充分小常数倍。式 (1) 取 $h=0$ 得误差大于 $\eps$。
+\subt{例二：只改变任务对应关系}
+固定 $c_0=1/\zeta(2)$，令 $q_i=c_0/i^2$ 且 $p_i=c_0/\sigma(i)^2$。$\sigma$ 为以下置换：
+\[
+ \sigma(2j-1)=2^j,\qquad
+ \sigma(2j)=\text{正整数中去掉 }\{2,4,8,\ldots\}\text{ 后的第 }j\text{ 个数}.
+\]
+两个分布降序排列后逐项相等。偶数任务满足 $\sigma(2j)\le 2j$，所以 $L_{2j}\le0$。奇数任务满足 $L_{2j-1}=2j\log2-2\log(2j-1)$。因而
+\[
+ T(t)\sim\sum_{j>t/(2\log 2)}\frac{c_0}{(2j-1)^2}
+ \sim \frac{c_0\log2}{2t}=\frac C t,\qquad C=\frac{3\log 2}{\pi^2}.
+\]
+首个等价式用到阈值仅偏移 $O(\log t)$，不影响尾和主项。由定理三，
+\[
+\begin{array}{c|c}
+ b & N_\eps(m,b)\\ \hline
+ 0 & \exp((C/[-\log(1-\eps)]+o(1))m)\\
+ \lfloor\sqrt m\rfloor & m\exp((C+o(1))\sqrt m)\\
+ \lfloor m/\log m\rfloor & m^{1+C+o(1)}
+\end{array}
+\]
+若 $b=o(m/\log m)$，则所需被动样本数超多项式。例二是反例构造，未假设真实文本具有这样强的错位。
+\newpage
+\ttl{07 \quad 更弱的学习目标}{只预测一条新任务的答案，会怎样？}
+上一节要求整批数据的联合分布准确。现在改为每个任务仅有一个未知确定比特 $f(i)$。观察 $n$ 条 $(I,f(I))$，$I\sim P$，允许随机预测，在独立的 $J\sim Q$ 上衡量错误率。模型已固定，学习者只看到样本。
+\subt{无结构的基准}
+对所有二元函数取最坏情形，最优风险恰为
+\[
+ \boxed{\displaystyle R_n=\inf_{\widehat f}\sup_f
+ \pr\{\widehat f(J)\ne f(J)\}=\frac12\sum_i q_i(1-p_i)^n .}
+\]
+上界由记住所有见过的答案、其余公平猜测达到。下界取各任务答案独立且均匀的先验。未见任务的答案条件于训练数据仍是公平硬币，故平均风险已达上界。
+令 $H_i=-\log p_i$，$S(t)=Q\{H_i>t\}$。任意 $s>0$ 满足
+\[
+ (1-e^{-s}) S(\log n+s)\ \le\ 2R_n\
+ \le\ S(\log n-s)+\exp(-e^s).
+\]
+下界用 $(1-p)^n\ge1-np$，上界用 $(1-p)^n\le e^{-np}$。批量模拟由 $L_i$ 控制，单点记忆受到 $H_i$ 控制；两个条件一般不同。
+\subt{两个例子的风险}
+同序 Zipf 下，$R_n\asymp n^{-(\beta-1)/\alpha}$。令 $k=n^{1/\alpha}$，$i>k$ 的尾和给出这个阶的上下界贡献。对 $k/2^{j+1}<i\le k/2^j$，贡献至多为常数倍的
+$k^{1-\beta}2^{j(\beta-1)}\exp(-2^{j\alpha}/\zeta(\alpha))$，对 $j\ge0$ 可求和。
+错位置换下，奇数项 $H_{2j-1}=2j\log2-\log c_0$，偶数项尾质量为 $O(e^{-t/2})$，因此 $S(t)\sim C/t$。取 $s=\sqrt{\log n}$ 得
+\[
+ R_n\sim\frac{C}{2\log n},\qquad
+ \log\min\{n:R_n\le1/k\}\sim\frac C2 k .
+\]
+这里 $k$ 是逆误差精度。给第 1 页的 $m$ 加一条数据和把此处的 $k$ 增加一单位是两个可分别检验的命题。
+\subt{跨任务共享会怎样？}
+若已知所有任务共享同一个未知答案，一条样本足以使预测风险为零。更一般地，若已知分组 $g$ 且 $K_i=K_{g(i)}'$，不知道各组的核，则定理一对组质量 $P_g,Q_g$ 仍精确成立：先做组级匹配，再按 $Q(i\mid g)$ 补回任务。反向将任务遗忘即可得到下界，源任务编号也可由已知 $P(i\mid g)$ 补回。真正影响难度的是不能互相替代的知识单位。
+\newpage
+\ttl{08 \quad 如何读这些定理}{接口、复杂度与已有工作的边界}
+\subt{若把复杂度定义为描述长度}
+同序 Zipf 的 $p_i\propto i^{-\alpha}$ 下，令 $B_k=\{2^k,\dots,2^{k+1}-1\}$。任务编号需要 $k+1$ 个二进制位。自然碰到该层中任一条记录的概率为 $\Theta(2^{-(\alpha-1)k})$，所以以固定正概率命中一次需要 $\Theta(2^{(\alpha-1)k})$ 次被动采样。若指定该层某一道题，则需要 $\Theta(2^{\alpha k})$ 次。此处指数来自编号长度与排名的关系，不能把它直接解释为推理深度。若使用语义难度分层，需要另外给出每层质量与难度的关系。
+\subt{映射到语言模型的前提}
+可以用一个固定、无歧义的解析规则，把完整生成记录拆成问题与回答。若任务是互斥的完整前缀，使用同一个自回归模型、上下文、解码规则，强制给出前缀后的续写才与这里的定向接口一致。把主题写进自然语言指令可能会改变整个回答核。若解析只覆盖部分输出，可增设无效任务，令其目标质量为零。
+在这个定义中，$Q$ 是预先给定的评估目标，允许算法利用其任务权重。$b=0$ 时教师没有语义输入。若连算法也不能知道 $Q$，同一输出分布同时逼近两个目标的最大误差至少为两目标批次分布间总变差的一半。若能直接读取参数或任意查询 logits，这里给出的被动下界不能直接沿用。
+无限长尾需要可数任务或随规模扩展的任务族。固定有限上下文、有限词表和有界前缀长度使似然比在 $Q\ll P$ 下有界，最终只能有线性批量成本。截断长尾可能在有限预算内表现出很长的过渡区间。所有结论都针对复现教师，教师给出的答案可能有误。
+\subt{和已有文献的关系}
+{\small
+\href{https://proceedings.mlr.press/v195/block23a.html}{Block \& Polyanskiy (2023), The Sample Complexity of Approximate Rejection Sampling.}
+从候选中选择一条来逼近目标。截断似然比与拒绝采样是已有方法。
+
+\href{https://arxiv.org/abs/2105.10821}{Thams et al., Statistical Testing under Distributional Shifts.}
+研究重采样后检验的有效性。这里控制整批联合分布，并允许少量定向调用。
+
+\href{https://arxiv.org/abs/2201.04315}{Axelrod et al., On the Statistical Complexity of Sample Amplification.}
+以总变差评价模拟出的独立样本。这里已知任务边缘，改变的是任务比例，保留未知条件核。
+
+\href{https://arxiv.org/abs/2102.04074}{Hutter, Learning Curve Theory.}
+无结构任务的出现频率与学习曲线是已有主题。第 7 页将训练权重与评估权重分开。
+
+\href{https://arxiv.org/abs/2406.08464}{Xu et al., Magpie.}
+仅用对话模板触发生成问题，为被动接口提供具体例子。未经验证的部分包括真实模型的尾部、任务共享和解码接口。本文给出自行推导的证明，未确定各项结果的文献优先权。}
+\end{document}

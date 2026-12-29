@@ -1,0 +1,73 @@
+arm,block,j,test,reference,ops,valid,hits,distinct,detected
+H,1,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Gc Ga,"(1, -1, 3, 1)",8,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+H,1,2,Pa2 Pb4 T1 Ga T1 Ga Gb,"(1, -1, 2)",7,1,8,4,late early immortal reset_time ttl_one refresh clear_on_miss clear_on_expiry
+H,1,3,Pa4 Pb4 Pc1 T1 Pd4 Ga Gb Gc Gd,"(1, 2, -1, 5)",9,1,7,4,late immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+H,1,4,Pa1 Pb4 Pc4 Pa4 T1 Pd4 Gb Ga Gc Gd,"(-1, 4, 3, 6)",10,1,11,7,ttl_one clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value old_ttl ignore_update
+H,1,5,Pa4 Pb4 Pc4 Ga Da Pd4 Ga Gb Gc Gd,"(1, -1, 2, 3, 6)",10,1,5,4,no_del del_all del_oldest clear_on_miss cap2
+H,1,6,Pa1 Pb2 Pc4 T3 Ga Gb Gc T1 Gc Pd4 Gc Gd,"(-1, -1, 3, -1, -1, 10)",12,1,10,6,late early immortal unit_time reset_time absolute ttl_one refresh clear_on_miss clear_on_expiry
+H,1,7,Pa4 Pb4 Pc4 Pd4 Gb Pe4 Gc Ga Gb Gd Ge,"(2, -1, -1, 2, 4, 6)",11,1,8,6,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+H,1,8,Pa4 Pb4 Pc4 Gd De Pe4 Ga Gb Gc Gd Ge,"(-1, -1, 2, 3, -1, 6)",11,1,6,6,del_all clear_on_miss cap2 cap4 mru second_lru
+S,1,1,Pa1 Pb1 Pc1 Gb Gb Gc Ga Pd1 Ga Gb Gc,"(2, 2, 3, 1, 1, -1, 3)",11,1,9,7,early clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+S,1,2,Pa4 Pb4 Pc4 Pa4 Pd4 Gb Pe4 Ga Gb Gc Gd Ge,"(-1, 4, -1, -1, 5, 7)",12,1,9,7,clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value ignore_update
+S,1,3,Pa4 Pb2 Pc3 T2 Gb Gc T1 Gc Pd4 T4 Ga Gd,"(-1, 3, -1, -1, -1)",12,1,9,5,late early immortal unit_time reset_time ttl_one refresh clear_on_miss clear_on_expiry
+S,1,4,Pa2 Pb4 Pc4 T1 Ga T1 Pd4 Gb Gc Ga Gd,"(1, 2, 3, -1, 7)",11,1,10,7,late early immortal reset_time ttl_one refresh clear_on_miss cap2 evict_before_expire clear_on_expiry
+S,1,5,Pa1 Pb4 Pc4 Pa4 Pb1 T1 Ga Gb Gc,"(4, -1, 3)",9,1,11,6,late immortal ttl_one clear_on_miss cap2 old_value old_ttl ignore_update add_ttl max_ttl clear_on_expiry
+S,1,6,Pa1 Pb4 Dd Da Ga Pa4 T1 Ga Gb,"(-1, 6, 2)",9,1,5,3,ttl_one no_del del_all del_oldest clear_on_miss
+S,1,7,Pa4 Pb4 Pc4 Ga T3 Pd4 Gb Gc T1 Ga Gd,"(1, -1, 3, -1, 6)",11,1,16,7,late early immortal unit_time reset_time absolute ttl_one clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume clear_on_expiry
+S,1,8,Pa4 Pb4 Pc4 Gd Db Pd4 Ga Gb Gc Gd,"(-1, 1, -1, 3, 6)",10,1,5,4,no_del del_all del_oldest clear_on_miss cap2
+W,1,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Gc Ga Gd,"(1, -1, 3, 1, 5)",9,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+W,1,2,Pa4 Pb4 Pc4 Pa2 Pd4 Gb Ga Gc Gd,"(-1, 4, 3, 5)",9,1,9,6,clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value ignore_update
+W,1,3,Pa4 Ga T3 Ga T1 Ga,"(1, 1, -1)",6,1,8,2,late early immortal unit_time reset_time ttl_one refresh consume
+W,1,4,Pa4 Pb4 Pc4 Db Gb Pd4 Pe4 Ga Gc Gd Ge,"(-1, -1, 3, 6, 7)",11,1,8,6,no_del del_all del_oldest clear_on_miss cap2 cap4 mru second_lru
+W,1,5,Pa1 Da Ga Pa4 T1 Ga,"(-1, 4)",6,1,2,2,ttl_one no_del
+W,1,6,Pa1 Pb4 Pa4 Pb1 T1 Ga Gb,"(3, -1)",7,1,9,5,late immortal ttl_one old_value old_ttl ignore_update add_ttl max_ttl clear_on_expiry
+W,1,7,Pa1 Pb2 Pc4 Ga Gb T2 Pd4 Pe4 Ga Gb Gc Gd,"(1, 2, -1, -1, 3, 7)",12,1,9,5,late early immortal unit_time ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+W,1,8,T4 Pa2 Pb4 T1 Ga Gb T1 Ga Gb,"(2, 3, -1, 3)",9,1,10,4,late early immortal reset_time absolute ttl_one refresh clear_on_miss consume clear_on_expiry
+H,2,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Ga Gc,"(1, -1, 1, 3)",8,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+H,2,2,Pa4 Pb4 Pc4 Pa4 Pd4 Gb Ga Gc,"(-1, 4, 3)",8,1,9,6,clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value ignore_update
+H,2,3,Ga Pa4 T3 Ga T1 Ga,"(-1, 2, -1)",6,1,7,2,late early immortal unit_time reset_time ttl_one refresh
+H,2,4,Pa4 Pb2 Pc1 T2 Pd4 Ga Gb Gc Gd,"(1, -1, -1, 5)",9,1,8,4,late immortal unit_time ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+H,2,5,Pa1 Pb4 Pa4 Pc4 Pc1 Ga Gc T1 Ga Gc Gb,"(3, 5, 3, -1, 2)",11,1,14,8,late early immortal ttl_one clear_on_miss cap2 evict_on_update old_value old_ttl ignore_update add_ttl max_ttl consume clear_on_expiry
+H,2,6,Pa4 Pb4 Pc4 Dc Gc De Pc4 Pd4 Ga Gb Gc Gd,"(-1, -1, 2, 7, 8)",12,1,8,7,no_del del_all del_oldest clear_on_miss cap2 cap4 mru second_lru
+H,2,7,Pa4 Pb4 Pc4 Ge Pd4 Ga Gb Gc Gd,"(-1, -1, 2, 3, 5)",9,1,5,5,clear_on_miss cap2 cap4 mru second_lru
+H,2,8,Pa1 T4 Pa2 Pb4 T1 Ga Gb,"(3, 4)",7,1,4,2,early absolute ttl_one lazy_overwrite
+S,2,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Ga Gc Gd,"(1, -1, 1, 3, 5)",9,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+S,2,2,Pa1 Pb4 Pc4 Pa4 Pd4 T1 Ga Gb Gc Gd,"(4, -1, 3, 5)",10,1,11,8,ttl_one clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value old_ttl ignore_update
+S,2,3,Pa4 Ga T3 Ga T1 Ga,"(1, 1, -1)",6,1,8,2,late early immortal unit_time reset_time ttl_one refresh consume
+S,2,4,Pa1 Pb4 Pc4 Ga T1 Pd4 Ga Gb Gc Gd,"(1, -1, 2, 3, 6)",10,1,8,6,late early immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+S,2,5,Pa4 Pb4 Pc4 Db Gb Pb4 Pd4 Ga Gb Gc T4 Gd,"(-1, -1, 6, 3, -1)",12,1,11,7,late immortal unit_time no_del del_all del_oldest clear_on_miss cap2 cap4 mru second_lru
+S,2,6,Pa1 Pb3 Pc4 T2 Ga Gb Gc T1 Gb Gc T1 Gc,"(-1, 2, 3, -1, 3, -1)",12,1,10,5,late early immortal unit_time reset_time ttl_one refresh clear_on_miss consume clear_on_expiry
+S,2,7,Pa4 Pb4 Pc4 Pa1 Ga T1 Ga Gb Gc,"(4, -1, 2, 3)",9,1,12,6,late early immortal ttl_one clear_on_miss cap2 old_value old_ttl ignore_update add_ttl max_ttl clear_on_expiry
+S,2,8,Pa4 Pb4 Pc4 Gd De Pe4 Ga Gb Gc Gd Ge,"(-1, -1, 2, 3, -1, 6)",11,1,6,6,del_all clear_on_miss cap2 cap4 mru second_lru
+W,2,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Pb4 Gb Ga Gc Gd,"(1, -1, 7, 1, -1, 5)",11,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+W,2,2,Pa4 Pb4 Pc4 Pa4 Pd4 Gb Ga Gc Gd,"(-1, 4, 3, 5)",9,1,9,6,clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value ignore_update
+W,2,3,Pa2 T1 Pa4 Ga T3 Ga T1 Ga,"(3, 3, -1)",8,1,13,4,late early immortal unit_time reset_time absolute ttl_one refresh old_value old_ttl ignore_update add_ttl consume
+W,2,4,Pa3 Pb4 T2 Ga Gb T1 Ga Gb,"(1, 2, -1, 2)",8,1,10,4,late early immortal unit_time reset_time ttl_one refresh clear_on_miss consume clear_on_expiry
+W,2,5,Pa4 Pb4 Pc4 Da Dd Pa1 Pd4 Ga T1 Ga Gb Gc,"(6, -1, -1, 3)",12,1,11,5,late early immortal ttl_one del_all clear_on_miss cap2 cap4 mru second_lru clear_on_expiry
+W,2,6,Pa1 Pb4 Pc4 Ga T1 Pd4 Gb Gc Ga Gd,"(1, 2, 3, -1, 6)",10,1,8,6,late early immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+W,2,7,Pa1 Pb2 Pc3 T4 Ga Gb Gc Pa4 Ga Pc4 Gc,"(-1, -1, -1, 8, 10)",11,1,3,3,immortal unit_time absolute
+W,2,8,Pa4 Pb4 Pc4 Gd Pd4 Ga Gb Gc Gd,"(-1, -1, 2, 3, 5)",9,1,5,5,clear_on_miss cap2 cap4 mru second_lru
+H,3,1,Pa4 Pb4 Pc4 Ge Ga Gb Pd4 Gc Ga Gb Gd,"(-1, 1, 2, -1, 1, 2, 7)",11,1,8,6,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+H,3,2,Pa1 Pb4 Pc4 Pa4 T1 Pd4 Gb Ga Gc Gd,"(-1, 4, 3, 6)",10,1,11,7,ttl_one clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value old_ttl ignore_update
+H,3,3,Pa2 Ga T1 Ga T1 Ga,"(1, 1, -1)",6,1,7,2,late early immortal reset_time ttl_one refresh consume
+H,3,4,Pa1 Pb1 Pc4 Ga Gb T1 Pd4 Ga Gb Gc Gd,"(1, 2, -1, -1, 3, 7)",11,1,8,5,late early immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+H,3,5,Pa4 Pb4 Pc4 Db Pd4 Ga Gb Pb1 Ga Gc Gd Gb,"(1, -1, 1, -1, 5, 8)",12,1,12,7,early no_del del_all del_oldest clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+H,3,6,Pa4 T2 Pb2 Gb T1 Ga Gb T1 Ga Gb,"(3, 1, 3, -1, -1)",10,1,9,5,late early immortal unit_time reset_time absolute ttl_one refresh consume
+H,3,7,Pa1 Ga Pb1 Gb Pc1 Gc T1 Ga Gb Gc,"(1, 3, 5, -1, -1, -1)",10,1,3,2,late early immortal
+H,3,8,Pa1 Pb4 Pc2 T3 Ga Gb Gc T4 Gb Pa1 Ga,"(-1, 2, -1, -1, 10)",11,1,7,5,early immortal unit_time absolute ttl_one clear_on_miss clear_on_expiry
+S,3,1,Pa4 Pb4 Pc4 Ga Pd4 Gb Ga Gc,"(1, -1, 1, 3)",8,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+S,3,2,Pa4 Pb4 Pc4 Pb4 Ga Pd4 Gb Gc Ga Gd,"(1, 4, -1, 1, 6)",10,1,12,7,clear_on_miss cap2 cap4 mru fifo no_get_touch no_put_touch second_lru evict_on_update old_value ignore_update consume
+S,3,3,Pa2 Ga T1 Ga T1 Ga,"(1, 1, -1)",6,1,7,2,late early immortal reset_time ttl_one refresh consume
+S,3,4,Pa1 Pb4 Pa4 Pb1 T1 Ga Gb T3 Ga,"(3, -1, -1)",9,1,12,7,late immortal unit_time reset_time ttl_one refresh old_value old_ttl ignore_update add_ttl max_ttl clear_on_expiry
+S,3,5,Pa1 Pb4 Pc4 Ga T1 Pd4 Gb Ga Gc Gd,"(1, 2, -1, 3, 6)",10,1,8,6,late early immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+S,3,6,Pa4 Pb4 Pc4 Db Pd4 Ga Gb Gc Gd,"(1, -1, 3, 5)",9,1,5,4,no_del del_all del_oldest clear_on_miss cap2
+S,3,7,Pa1 Pb2 Pc4 T2 Ga Gb Gc T2 Gc,"(-1, -1, 3, -1)",9,1,8,4,late immortal unit_time reset_time ttl_one refresh clear_on_miss clear_on_expiry
+S,3,8,Pc4 T4 Gc Pa2 Pb4 T1 Ga Gb T1 Ga Gb,"(-1, 4, 5, -1, 5)",11,1,11,6,late early immortal unit_time reset_time absolute ttl_one refresh clear_on_miss consume clear_on_expiry
+W,3,1,Pa4 Pb4 Pc4 Ga Gd Pe4 Ga Gb Gc Gd Ge,"(1, -1, 1, -1, 3, -1, 6)",11,1,8,5,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
+W,3,2,Pa1 Pb3 Pc2 Ga Gb T1 Ga Gb Gc T2 Gb Gc,"(1, 2, -1, 2, 3, -1, -1)",12,1,11,7,late early immortal unit_time reset_time ttl_one refresh clear_on_miss cap2 consume clear_on_expiry
+W,3,3,Pa4 Pb4 Pc1 T1 Pd4 Ga Gb Gc Gd,"(1, 2, -1, 5)",9,1,7,4,late immortal ttl_one clear_on_miss cap2 evict_before_expire clear_on_expiry
+W,3,4,Pa1 Pb4 Pc4 Pa4 T1 Pd4 Ga Gb Gc Gd,"(4, -1, 3, 6)",10,1,11,7,ttl_one clear_on_miss cap2 cap4 mru fifo no_put_touch second_lru old_value old_ttl ignore_update
+W,3,5,Pa4 Pb4 Pc4 Db Gb Da Ga Db Pb4 Pd4 Gc Gb,"(-1, -1, 3, 9)",12,1,5,4,no_del del_all del_oldest clear_on_miss cap2
+W,3,6,Pa4 Pb4 Pa1 Ga T1 Ga Gb,"(3, -1, 2)",7,1,11,5,late early immortal ttl_one clear_on_miss old_value old_ttl ignore_update add_ttl max_ttl clear_on_expiry
+W,3,7,Pa1 Pb4 T1 Pa2 T1 Ga T1 Ga Gb,"(4, -1, 2)",9,1,10,4,late early immortal reset_time absolute ttl_one refresh clear_on_miss lazy_overwrite clear_on_expiry
+W,3,8,Pa4 Pb4 Pc4 Ga Gb Pd4 Gc Ga Pe4 Gb Gc Ga,"(1, 2, -1, 1, -1, -1, 1)",12,1,8,7,clear_on_miss cap2 cap4 mru fifo no_get_touch second_lru consume
